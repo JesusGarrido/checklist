@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Checklist de salida — Domus Peralta</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #3b5978;
+      --primary-soft: #eef3f8;
+      --accent: #c59b6d;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --fail: #dc2626;
+      --fail-bg: #fee2e2;
+      --wa: #25d366;
+      --wa-dark: #1da851;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 110px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #2c435c 100%);
+      color: #fff;
+      padding: 22px 18px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header .brand {
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .progress-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .progress-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-row strong {
+      color: var(--text);
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 16px auto 0;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--primary-soft);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-header .count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #fff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid #d5e0ec;
+    }
+
+    .field-group {
+      padding: 14px 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.96rem;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fafafa;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .field-group textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item.state-ok {
+      background: #f6fef9;
+    }
+
+    .item.state-fail {
+      background: #fff7f7;
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .item-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      transition: transform 0.08s ease, background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .toggle-btn:active {
+      transform: scale(0.93);
+    }
+
+    .toggle-btn.ok.active {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .toggle-btn.fail.active {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+      color: var(--fail);
+    }
+
+    .secondary-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 24px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:active {
+      background: #f3f4f6;
+    }
+
+    .btn-ghost.danger {
+      color: var(--fail);
+      border-color: #fecaca;
+    }
+
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .footer-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 13px;
+      background: var(--wa);
+      color: #fff;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.32);
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .btn-whatsapp:active {
+      background: var(--wa-dark);
+      transform: scale(0.985);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Domus Peralta · Casa de convivencias</div>
+    <h1>Checklist de salida</h1>
+    <p>Rellenar antes de abandonar la casa</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-inner">
+      <div class="progress-row">
+        <span>Progreso de revisión</span>
+        <strong><span id="done-count">0</span> / <span id="total-count">0</span> comprobados</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="card">
+      <div class="field-group">
+        <label for="group-name">Grupo o persona responsable (opcional)</label>
+        <input id="group-name" type="text" placeholder="Ej.: Grupo de jóvenes / María" autocomplete="name" />
+      </div>
+    </section>
+
+    <div id="sections-container"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Observaciones</h2>
+      </div>
+      <div class="field-group">
+        <label for="observations">Observaciones, mejoras o desperfectos</label>
+        <textarea id="observations" placeholder="Indica aquí cualquier incidencia, avería o comentario..."></textarea>
+      </div>
+    </section>
+
+    <div class="secondary-actions">
+      <button type="button" class="btn-ghost" id="btn-copy">📋 Copiar resumen</button>
+      <button type="button" class="btn-ghost danger" id="btn-reset">🗑️ Limpiar todo</button>
+    </div>
+  </main>
+
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <button type="button" class="btn-whatsapp" id="btn-send">
+        <span>Enviar por WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DEL NÚMERO DE WHATSAPP
+    // Pon aquí tu número con prefijo de España (34), sin '+' ni espacios.
+    // Ejemplo: const WHATSAPP_NUMBER = "34600112233";
+    // Si lo dejas vacío (""), al pulsar enviar se abrirá WhatsApp para elegir chat.
+    // =========================================================================
+    const WHATSAPP_NUMBER = "";
+
+    const CHECKLIST = [
+      {
+        id: "planta-baja",
+        title: "Planta Baja",
+        items: [
+          { text: "Termostato puesto a mínimo.", tag: "Invierno" },
+          { text: "Ventanas correctamente cerradas." },
+          { text: "Comprobar que todos los grifos están cerrados." },
+          { text: "Limpieza de la cocina: fuegos, encimera y baldosas." },
+          { text: "Limpieza de la cocina: barrida y fregada." },
+          { text: "Limpieza de Comedor: barrido y fregado." },
+          { text: "Sala Proyector barrido. Y fregado si es necesario." },
+          { text: "Sillas ordenadas comedor y sala Proyector." },
+          { text: "Papeleras limpias, con bolsa limpia." },
+          { text: "Todas las luces interiores apagadas." },
+          { text: "Focos exteriores apagados." },
+          { text: "Toldos totalmente recogidos.", tag: "Verano" },
+          { text: "Limpieza exterior de la pista, jardín y arbolado, si se han usado." }
+        ]
+      },
+      {
+        id: "primera-planta",
+        title: "Primera Planta",
+        items: [
+          { text: "Termostato puesto a mínimo.", tag: "Invierno" },
+          { text: "Todas las ventanas correctamente cerradas." },
+          { text: "Dormitorios limpios." },
+          { text: "Baños, WC y duchas limpias." },
+          { text: "Papeleras con bolsa limpia en dormitorios y baños." },
+          { text: "Todos los grifos cerrados." },
+          { text: "Todas las luces apagadas." },
+          { text: "La limpieza de la planta y pasillos se ha realizado." },
+          { text: "Basura en contenedores de Mancomunidad." }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "domus_peralta_checklist_v2";
+
+    let state = {
+      groupName: "",
+      observations: "",
+      answers: {} // key: "sectionId__index" => "ok" | "fail"
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = {
+            groupName: parsed.groupName || "",
+            observations: parsed.observations || "",
+            answers: parsed.answers || {}
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function getTargetPhone() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("tel") || "").replace(/\D/g, "");
+      if (fromUrl) return fromUrl;
+      return WHATSAPP_NUMBER.replace(/\D/g, "");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function render() {
+      const container = document.getElementById("sections-container");
+      container.innerHTML = "";
+
+      CHECKLIST.forEach((section) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        header.innerHTML = `
+          <h2>${section.title}</h2>
+          <span class="count" id="count-${section.id}">0 / ${section.items.length}</span>
+        `;
+        card.appendChild(header);
+
+        section.items.forEach((item, idx) => {
+          const key = `${section.id}__${idx}`;
+          const val = state.answers[key];
+
+          const row = document.createElement("div");
+          row.className = "item" + (val === "ok" ? " state-ok" : val === "fail" ? " state-fail" : "");
+          row.dataset.key = key;
+
+          const textDiv = document.createElement("div");
+          textDiv.className = "item-text";
+          textDiv.innerHTML = item.text + (item.tag ? ` <span class="item-tag">${item.tag}</span>` : "");
+
+          const btnGroup = document.createElement("div");
+          btnGroup.className = "btn-group";
+
+          const btnOk = document.createElement("button");
+          btnOk.type = "button";
+          btnOk.className = "toggle-btn ok" + (val === "ok" ? " active" : "");
+          btnOk.setAttribute("aria-label", "Correcto");
+          btnOk.textContent = "✓";
+          btnOk.addEventListener("click", () => toggleAnswer(key, "ok"));
+
+          const btnFail = document.createElement("button");
+          btnFail.type = "button";
+          btnFail.className = "toggle-btn fail" + (val === "fail" ? " active" : "");
+          btnFail.setAttribute("aria-label", "Pendiente o incidencia");
+          btnFail.textContent = "✕";
+          btnFail.addEventListener("click", () => toggleAnswer(key, "fail"));
+
+          btnGroup.appendChild(btnOk);
+          btnGroup.appendChild(btnFail);
+          row.appendChild(textDiv);
+          row.appendChild(btnGroup);
+          card.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+
+      document.getElementById("group-name").value = state.groupName;
+      document.getElementById("observations").value = state.observations;
+      updateProgress();
+    }
+
+    function toggleAnswer(key, value) {
+      if (state.answers[key] === value) {
+        delete state.answers[key];
+      } else {
+        state.answers[key] = value;
+      }
+      saveState();
+
+      const row = document.querySelector(`.item[data-key="${key}"]`);
+      if (row) {
+        const val = state.answers[key];
+        row.classList.toggle("state-ok", val === "ok");
+        row.classList.toggle("state-fail", val === "fail");
+        row.querySelector(".ok").classList.toggle("active", val === "ok");
+        row.querySelector(".fail").classList.toggle("active", val === "fail");
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let total = 0;
+      let done = 0;
+
+      CHECKLIST.forEach((section) => {
+        let secDone = 0;
+        section.items.forEach((_, idx) => {
+          total++;
+          const val = state.answers[`${section.id}__${idx}`];
+          if (val === "ok" || val === "fail") {
+            done++;
+            secDone++;
+          }
+        });
+        const badge = document.getElementById(`count-${section.id}`);
+        if (badge) badge.textContent = `${secDone} / ${section.items.length}`;
+      });
+
+      document.getElementById("done-count").textContent = done;
+      document.getElementById("total-count").textContent = total;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    function buildMessage() {
+      const now = new Date();
+      const fecha = now.toLocaleDateString("es-ES", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+      const hora = now.toLocaleTimeString("es-ES", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const lines = [];
+      lines.push("*CHECKLIST DE SALIDA — DOMUS PERALTA*");
+      lines.push(`Fecha: ${fecha} (${hora})`);
+      if (state.groupName.trim()) {
+        lines.push(`Responsable / Grupo: ${state.groupName.trim()}`);
+      }
+      lines.push("");
+
+      let okCount = 0;
+      let failCount = 0;
+      let emptyCount = 0;
+
+      CHECKLIST.forEach((section) => {
+        lines.push(`*${section.title.toUpperCase()}*`);
+        section.items.forEach((item, idx) => {
+          const val = state.answers[`${section.id}__${idx}`];
+          let icon = "➖";
+          if (val === "ok") {
+            icon = "✅";
+            okCount++;
+          } else if (val === "fail") {
+            icon = "❌";
+            failCount++;
+          } else {
+            emptyCount++;
+          }
+          const suffix = item.tag ? ` (${item.tag})` : "";
+          lines.push(`${icon} ${item.text}${suffix}`);
+        });
+        lines.push("");
+      });
+
+      lines.push(`*Resumen:* ✅ ${okCount} · ❌ ${failCount} · ➖ ${emptyCount} sin marcar`);
+
+      const obs = state.observations.trim();
+      lines.push("");
+      lines.push("*Observaciones, mejoras o desperfectos:*");
+      lines.push(obs ? obs : "Sin observaciones.");
+
+      return lines.join("\n");
+    }
+
+    document.getElementById("group-name").addEventListener("input", (e) => {
+      state.groupName = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("observations").addEventListener("input", (e) => {
+      state.observations = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("btn-send").addEventListener("click", () => {
+      const total = CHECKLIST.reduce((acc, s) => acc + s.items.length, 0);
+      const answered = Object.keys(state.answers).length;
+
+      if (answered < total) {
+        const missing = total - answered;
+        const proceed = confirm(
+          `Quedan ${missing} punto${missing === 1 ? "" : "s"} sin marcar (aparecerán como ➖).\n\n¿Quieres enviarlo igualmente por WhatsApp?`
+        );
+        if (!proceed) return;
+      }
+
+      const text = encodeURIComponent(buildMessage());
+      const phone = getTargetPhone();
+      const url = phone
+        ? `https://wa.me/${phone}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+
+      window.open(url, "_blank");
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const msg = buildMessage();
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("Resumen copiado al portapapeles");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Resumen copiado al portapapeles");
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (!confirm("¿Quieres borrar todas las marcas y observaciones?")) return;
+      state = { groupName: "", observations: "", answers: {} };
+      saveState();
+      render();
+      showToast("Formulario reiniciado");
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
