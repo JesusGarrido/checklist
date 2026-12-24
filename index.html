@@ -398,8 +398,8 @@
     </section>
 
     <div class="secondary-actions">
-      <button type="button" class="btn-ghost" id="btn-copy">📋 Copiar resumen</button>
-      <button type="button" class="btn-ghost danger" id="btn-reset">🗑️ Limpiar todo</button>
+      <button type="button" class="btn-ghost" id="btn-copy">Copiar resumen</button>
+      <button type="button" class="btn-ghost danger" id="btn-reset">Limpiar todo</button>
     </div>
   </main>
 
@@ -467,23 +467,39 @@
       answers: {} // key: "sectionId__index" => "ok" | "fail"
     };
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          state = {
-            groupName: parsed.groupName || "",
-            observations: parsed.observations || "",
-            answers: parsed.answers || {}
-          };
+          // Caduca al terminar el día (a las 24:00h)
+          if (parsed.savedDate === getTodayKey()) {
+            state = {
+              groupName: parsed.groupName || "",
+              observations: parsed.observations || "",
+              answers: parsed.answers || {}
+            };
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
         }
       } catch (_) {}
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ ...state, savedDate: getTodayKey() })
+        );
       } catch (_) {}
     }
 
@@ -537,14 +553,14 @@
           btnOk.type = "button";
           btnOk.className = "toggle-btn ok" + (val === "ok" ? " active" : "");
           btnOk.setAttribute("aria-label", "Correcto");
-          btnOk.textContent = "✓";
+          btnOk.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
           btnOk.addEventListener("click", () => toggleAnswer(key, "ok"));
 
           const btnFail = document.createElement("button");
           btnFail.type = "button";
           btnFail.className = "toggle-btn fail" + (val === "fail" ? " active" : "");
           btnFail.setAttribute("aria-label", "Pendiente o incidencia");
-          btnFail.textContent = "✕";
+          btnFail.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
           btnFail.addEventListener("click", () => toggleAnswer(key, "fail"));
 
           btnGroup.appendChild(btnOk);
@@ -629,27 +645,31 @@
       let failCount = 0;
       let emptyCount = 0;
 
+      const ICON_OK = "\u2705";
+      const ICON_FAIL = "\u274C";
+      const ICON_EMPTY = "\u2796";
+
       CHECKLIST.forEach((section) => {
         lines.push(`*${section.title.toUpperCase()}*`);
         section.items.forEach((item, idx) => {
           const val = state.answers[`${section.id}__${idx}`];
-          let icon = "➖";
+          let status = `${ICON_EMPTY} [-]`;
           if (val === "ok") {
-            icon = "✅";
+            status = `${ICON_OK} [S\u00cd]`;
             okCount++;
           } else if (val === "fail") {
-            icon = "❌";
+            status = `${ICON_FAIL} [NO]`;
             failCount++;
           } else {
             emptyCount++;
           }
           const suffix = item.tag ? ` (${item.tag})` : "";
-          lines.push(`${icon} ${item.text}${suffix}`);
+          lines.push(`${status} ${item.text}${suffix}`);
         });
         lines.push("");
       });
 
-      lines.push(`*Resumen:* ✅ ${okCount} · ❌ ${failCount} · ➖ ${emptyCount} sin marcar`);
+      lines.push(`*Resumen:* ${ICON_OK} ${okCount} S\u00ed | ${ICON_FAIL} ${failCount} No | ${ICON_EMPTY} ${emptyCount} sin marcar`);
 
       const obs = state.observations.trim();
       lines.push("");
@@ -676,7 +696,7 @@
       if (answered < total) {
         const missing = total - answered;
         const proceed = confirm(
-          `Quedan ${missing} punto${missing === 1 ? "" : "s"} sin marcar (aparecerán como ➖).\n\n¿Quieres enviarlo igualmente por WhatsApp?`
+          `Quedan ${missing} punto${missing === 1 ? "" : "s"} sin marcar (aparecer\u00e1n como [-]).\n\n\u00bfQuieres enviarlo igualmente por WhatsApp?`
         );
         if (!proceed) return;
       }
@@ -684,8 +704,8 @@
       const text = encodeURIComponent(buildMessage());
       const phone = getTargetPhone();
       const url = phone
-        ? `https://wa.me/${phone}?text=${text}`
-        : `https://wa.me/?text=${text}`;
+        ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}`
+        : `https://api.whatsapp.com/send?text=${text}`;
 
       window.open(url, "_blank");
     });
